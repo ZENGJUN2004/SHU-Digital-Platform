@@ -1,0 +1,21 @@
+{
+  "opinions": [
+    {
+      "id": 1,
+      "content": "发现社交媒体关于上大食堂的讨论",
+      "level": "YELLOW",
+      "assigned_dept": "后勤保障部",
+      "status": "PENDING",
+      "deadline": "2025-12-20T08:00:00"
+    }
+  ],
+  "learning_records": [
+    {
+      "id": 1,
+      "theme": "党的二十届三中全会精神专题学习",
+      "unit": "钱伟长学院",
+      "status": "待审核",
+      "risk_level": "SAFE"
+    }
+  ]
+}

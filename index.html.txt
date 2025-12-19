@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数智上大 · 全域宣传思想文化平台</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <script src="https://unpkg.com/@element-plus/icons-vue"></script>
+  <style>
+        /* 这里放我刚才提供给你的所有 CSS 代码 */
+        :root { --shu-red: #B02A30; ... }
+        body { margin: 0; ... }
+        .el-header { ... }
+        .aside-menu { ... }
+        .dashboard-card { ... }
+        .ai-assistant-ball { ... }
+        .el-main { ... }
+    </style>
+</head>
+</head>
+<body>
+<div id="app">
+    <el-container style="height: 100vh; border: 1px solid #eee">
+        
+        <el-header style="background-color: #B02A30; color: #fff; display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 20px; font-weight: bold;">上海大学全域数智化平台</div>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <el-radio-group v-model="currentRole" size="small" @change="handleRoleChange">
+                    <el-radio-button label="minister">部长 (指挥舱)</el-radio-button>
+                    <el-radio-button label="student">师生 (服务端)</el-radio-button>
+                </el-radio-group>
+                <el-avatar size="small" icon="UserFilled"></el-avatar>
+            </div>
+        </el-header>
+
+        <el-container>
+            <el-aside width="240px" style="background-color: #304156;">
+                <el-menu 
+                    :default-active="activeMenu" 
+                    background-color="#304156" 
+                    text-color="#bfcbd9" 
+                    active-text-color="#409EFF"
+                    @select="handleMenuSelect"> <el-menu-item index="1">
+                        <el-icon><DataLine /></el-icon>
+                        <span>首页 Dashboard</span>
+                    </el-menu-item>
+                    <el-menu-item index="2">
+                        <el-icon><Notebook /></el-icon>
+                        <span>理论学习中心</span>
+                    </el-menu-item>
+                    <el-menu-item index="4">
+                        <el-icon><Warning /></el-icon>
+                        <span>舆情与接诉即办</span>
+                    </el-menu-item>
+                    <el-menu-item index="6">
+                        <el-icon><Calendar /></el-icon>
+                        <span>校园文化活动</span>
+                    </el-menu-item>
+                </el-menu>
+            </el-aside>
+
+            <el-main>
+                <div v-if="activeMenu === '1'">
+                    <el-row :gutter="20">
+                        <el-col :span="6" v-for="item in stats" :key="item.title">
+                            <el-card shadow="hover" class="dashboard-card">
+                                <div style="color: #909399; font-size: 14px;">{{ item.title }}</div>
+                                <div style="font-size: 24px; font-weight: bold; margin: 10px 0;">{{ item.value }}</div>
+                                <el-progress :percentage="item.percent" :status="item.status" />
+                            </el-card>
+                        </el-col>
+                    </el-row>
+                    
+                    <el-row :gutter="20" style="margin-top: 20px;">
+                        <el-col :span="16">
+                            <el-card header="实时舆情热力图">
+                                <div style="height: 300px; background: #f5f7fa; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                    [Echarts 联动中...]
+                                </div>
+                            </el-card>
+                        </el-col>
+                        <el-col :span="8">
+                            <el-card header="待办提醒 (AI)">
+                                <el-timeline>
+                                    <el-timeline-item timestamp="刚刚" color="#f56c6c">红色舆情预警</el-timeline-item>
+                                    <el-timeline-item timestamp="1小时前">理论学习纪要待审</el-timeline-item>
+                                </el-timeline>
+                            </el-card>
+                        </el-col>
+                    </el-row>
+                </div>
+
+                <div v-else-if="activeMenu === '2'">
+                    <el-card header="模块一：理论学习电子台账">
+                        <el-table :data="learningData" stripe>
+                            <el-table-column prop="theme" label="学习主题" />
+                            <el-table-column prop="unit" label="组织单位" />
+                            <el-table-column label="AI风险标红">
+                                <template #default="scope">
+                                    <el-tag :type="scope.row.risk === '安全' ? 'success' : 'danger'">{{scope.row.risk}}</el-tag>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-card>
+                </div>
+
+                <div v-else-if="activeMenu === '4'">
+                    <el-card header="模块三：舆情防控与接诉即办">
+                        <el-table :data="opinionData">
+                            <el-table-column prop="id" label="编号" width="100" />
+                            <el-table-column prop="content" label="舆情内容" />
+                            <el-table-column prop="dept" label="责任部门" />
+                            <el-table-column label="状态">
+                                <template #default="scope">
+                                    <el-tag type="warning">{{scope.row.status}}</el-tag>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-card>
+                </div>
+
+                <div v-else>
+                    <el-empty description="该模块正在联调中，请稍后..."></el-empty>
+                </div>
+            </el-main>
+        </el-container>
+    </el-container>
+
+    <div class="ai-assistant-ball" @click="mockAi">
+        <el-icon size="30" color="#fff"><ChatLineRound /></el-icon>
+    </div>
+</div>
+
+    <div v-else>
+        <el-empty :description="'正在加载 ' + activeMenuName + ' 模块资源...'" />
+    </div>
+</el-main>
+    <script>
+    const { createApp, ref, onMounted } = Vue;
+    const app = createApp({
+        setup() {
+            // 1. 基础状态变量
+            const currentRole = ref('minister'); // 角色自适应
+            const activeMenu = ref('1');        // 当前选中的菜单项
+            const aiQuery = ref('');            // AI 助手输入框
+
+            // 2. 响应式统计数据 (首页 Dashboard)
+            const stats = ref([
+                { title: '年度学习计划完成率', value: '0%', percent: 0, status: 'success' },
+                { title: '待处置舆情', value: '0', percent: 0, status: 'warning' },
+                { title: '内容生产效能', value: '0%', percent: 0, status: 'exception' },
+                { title: '文明指数均分', value: '0', percent: 0, status: '' }
+            ]);
+
+            // 3. 各模块模拟数据
+            const learningData = ref([
+                { theme: '钱伟长教育思想研讨', unit: '钱伟长学院', risk: '安全' },
+                { theme: '全校意识形态工作会', unit: '宣传部', risk: '存在表述风险' }
+            ]);
+
+            const opinionData = ref([
+                { id: 'YQ-2025-001', content: '关于食堂菜价的讨论', dept: '后勤保障部', status: '处置中' }
+            ]);
+
+            // 4. 核心功能：从 Mock Server 加载 Dashboard 数据
+            const loadDashboardData = async () => {
+                try {
+                    // 获取舆情数据
+                    const opinionRes = await fetch('http://localhost:3000/opinions');
+                    const opinions = await opinionRes.json();
+                    
+                    // 更新 Dashboard 数字
+                    stats.value[1].value = opinions.length.toString(); 
+                    stats.value[1].percent = Math.min(opinions.length * 10, 100); 
+                    
+                    // 其他静态模拟数据
+                    stats.value[0].value = '85%'; stats.value[0].percent = 85;
+                    stats.value[2].value = '90%'; stats.value[2].percent = 90;
+                    stats.value[3].value = '94.2'; stats.value[3].percent = 94;
+
+                } catch (error) {
+                    console.warn("Mock Server 未启动，使用本地静态演示数据");
+                }
+            };
+
+            // 5. 事件处理函数
+            const handleMenuSelect = (index) => {
+                activeMenu.value = index; // 切换菜单时，主内容区会根据 v-if 自动切换
+            };
+
+            const handleRoleChange = (val) => {
+                ElementPlus.ElMessage.success(`已切换至：${val === 'minister' ? '管理指挥模式' : '师生服务模式'}`);
+            };
+
+            const mockAi = () => {
+                ElementPlus.ElNotification({ 
+                    title: 'AI 引擎响应中', 
+                    message: '正在根据《上海大学全域数智化指南》处理您的请求...', 
+                    type: 'info' 
+                });
+            };
+
+            // 页面加载时拉取数据
+            onMounted(() => {
+                loadDashboardData();
+            });
+
+            // 将所有变量和函数暴露给 HTML 模板
+            return { 
+                currentRole, 
+                activeMenu, 
+                aiQuery, 
+                stats, 
+                learningData, 
+                opinionData, 
+                handleMenuSelect, 
+                handleRoleChange, 
+                mockAi 
+            };
+        }
+
+            // 页面加载时执行
+            onMounted(() => {
+                loadDashboardData();
+            });
+
+            // 角色切换处理 [cite: 26]
+            const handleRoleChange = (val) => {
+                ElementPlus.ElMessage.success(`已切换至：${val === 'minister' ? '管理指挥模式（看板模式）' : '师生服务模式（办事模式）'}`);
+            };
+
+            // AI 助手逻辑 [cite: 27]
+            const mockAi = () => {
+                ElementPlus.ElNotification({ 
+                    title: 'AI 智媒助手响应中', 
+                    message: '正在根据《上海大学全域数智化指南》调用 DeepSeek 引擎处理请求...', 
+                    type: 'info' 
+                });
+            };
+
+            return { currentRole, activeMenu, stats, handleRoleChange, aiQuery, mockAi };
+        }
+    });
+
+    // 注册所有图标并挂载
+    for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+        app.component(key, component);
+    }
+    app.use(ElementPlus).mount('#app');
+</script>
+</body>
+</html>
